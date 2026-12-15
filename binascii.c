@@ -1,18 +1,6 @@
-#include "py_common.h"
+#include "../bytes/ziran_bytes.h"
+#include "../python/py_common.h"
 #include <zx.h>
-
-static int nibble(unsigned char c) {
-  if (c >= '0' && c <= '9') {
-    return c - '0';
-  }
-  if (c >= 'a' && c <= 'f') {
-    return c - 'a' + 10;
-  }
-  if (c >= 'A' && c <= 'F') {
-    return c - 'A' + 10;
-  }
-  return -1;
-}
 
 static Value convert_hex(Value decode, Value args) {
   Value data = zx_get(args, 0);
@@ -41,7 +29,7 @@ static Value convert_hex(Value decode, Value args) {
   for (size_t i = 0; i < size; i++) {
     int byte;
     if (unpack) {
-      int hi = nibble(input[2 * i]), lo = nibble(input[2 * i + 1]);
+      int hi = zx_hex_digit(input[2 * i]), lo = zx_hex_digit(input[2 * i + 1]);
       if (hi < 0 || lo < 0) {
         free(input);
         py_throw("Error", "Non-hexadecimal digit found");
@@ -63,6 +51,6 @@ static void zx_module_init(void) {
   zxv_export("b2a_hex", encode, "(data: Uint8Array) => Uint8Array");
   zxv_export("unhexlify", decode, "(data: Uint8Array | string) => Uint8Array");
   zxv_export("a2b_hex", decode, "(data: Uint8Array | string) => Uint8Array");
-  zxv_export("crc32", zxv_import("./zlib.c", "crc32"),
+  zxv_export("crc32", zxv_import("../python-compression/zlib.c", "crc32"),
              "(data: Uint8Array, value?: number) => number");
 }

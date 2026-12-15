@@ -1,60 +1,27 @@
-#include "py_common.h"
+#include "../bytes/ziran_bytes.h"
+#include "../python/py_common.h"
 #include <zx.h>
 
 static zx_value b64_encode_impl(zx_value args, int urlsafe) {
   size_t len = 0;
   uint8_t *in = py_bytes_data(zxv_get(args, zxv_number(0)), &len);
-  const char *alpha =
-      urlsafe ? "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
-              : "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   size_t out_len = ((len + 2) / 3) * 4;
   uint8_t *out = (uint8_t *)malloc(out_len ? out_len : 1);
   size_t pos = 0;
   for (size_t i = 0; i < len; i += 3) {
-    uint32_t v = ((uint32_t)in[i]) << 16;
-    if (i + 1 < len) {
-      v |= ((uint32_t)in[i + 1]) << 8;
+    unsigned n = len - i >= 3 ? 3 : (unsigned)(len - i);
+    char chars[4] = {'=', '=', '=', '='};
+    zx_base64url_encode_group(in[i], n > 1 ? in[i + 1] : 0, n > 2 ? in[i + 2] : 0, n,
+                              chars);
+    for (int j = 0; j < 4; j++) {
+      char c = chars[j];
+      out[pos++] = urlsafe ? c : c == '-' ? '+' : c == '_' ? '/' : c;
     }
-    if (i + 2 < len) {
-      v |= (uint32_t)in[i + 2];
-    }
-    out[pos++] = (uint8_t)alpha[(v >> 18) & 63];
-    out[pos++] = (uint8_t)alpha[(v >> 12) & 63];
-    out[pos++] = (i + 1 < len) ? (uint8_t)alpha[(v >> 6) & 63] : '=';
-    out[pos++] = (i + 2 < len) ? (uint8_t)alpha[v & 63] : '=';
   }
   zx_value res = py_make_bytes(out, pos);
   free(in);
   free(out);
   return res;
-}
-
-static int b64_val(unsigned char c, int urlsafe) {
-  if (c >= 'A' && c <= 'Z') {
-    return c - 'A';
-  }
-  if (c >= 'a' && c <= 'z') {
-    return c - 'a' + 26;
-  }
-  if (c >= '0' && c <= '9') {
-    return c - '0' + 52;
-  }
-  if (urlsafe) {
-    if (c == '-') {
-      return 62;
-    }
-    if (c == '_') {
-      return 63;
-    }
-  } else {
-    if (c == '+') {
-      return 62;
-    }
-    if (c == '/') {
-      return 63;
-    }
-  }
-  return -1;
 }
 
 static zx_value b64_decode_impl(zx_value args, int urlsafe) {
@@ -64,38 +31,36 @@ static zx_value b64_decode_impl(zx_value args, int urlsafe) {
                                        : py_bytes_data(src_val, &len);
   uint8_t *out = (uint8_t *)malloc(len + 1);
   size_t pos = 0;
-  int buf[4];
-  int bi = 0, pad = 0;
+  unsigned accumulator = 0, bits = 0, byte = 0;
+  int padded = 0;
   for (size_t i = 0; i < len; i++) {
     unsigned char c = in[i];
-    if (c == ' ' || c == '\n' || c == '\r' || c == '\t') {
+    if (c == '=') {
+      if (bits == 2 || (bits == 4 && ++padded == 2)) {
+        bits = 0;
+        break;
+      }
       continue;
     }
-    if (c == '=') {
-      buf[bi++] = 0;
-      pad++;
-    } else {
-      int v = b64_val(c, urlsafe);
-      if (v < 0) {
-        free(in);
-        free(out);
-        py_throw("ValueError", "Invalid base64 character");
-      }
-      buf[bi++] = v;
+    if (!urlsafe && (c == '-' || c == '_')) {
+      continue;
     }
-    if (bi == 4) {
-      uint32_t w = ((uint32_t)buf[0] << 18) | ((uint32_t)buf[1] << 12) |
-                   ((uint32_t)buf[2] << 6) | (uint32_t)buf[3];
-      out[pos++] = (uint8_t)((w >> 16) & 0xff);
-      if (pad < 2) {
-        out[pos++] = (uint8_t)((w >> 8) & 0xff);
-      }
-      if (pad < 1) {
-        out[pos++] = (uint8_t)(w & 0xff);
-      }
-      bi = 0;
-      pad = 0;
+    int state = zx_base64url_decode_digit(c == '+'   ? '-'
+                                          : c == '/' ? '_'
+                                                     : c,
+                                          &accumulator, &bits, &byte);
+    if (state < 0) {
+      continue;
     }
+    padded = 0;
+    if (state) {
+      out[pos++] = (uint8_t)byte;
+    }
+  }
+  if (bits) {
+    free(in);
+    free(out);
+    py_throw("Error", "Incorrect padding");
   }
   zx_value res = py_make_bytes(out, pos);
   free(in);
@@ -139,19 +104,6 @@ static zx_value py_b16encode(zx_value ctx, zx_value args) {
   return res;
 }
 
-static int hex_nibble(unsigned char c) {
-  if (c >= '0' && c <= '9') {
-    return c - '0';
-  }
-  if (c >= 'A' && c <= 'F') {
-    return c - 'A' + 10;
-  }
-  if (c >= 'a' && c <= 'f') {
-    return c - 'a' + 10;
-  }
-  return -1;
-}
-
 static zx_value py_b16decode(zx_value ctx, zx_value args) {
   (void)ctx;
   zx_value src_val = zxv_get(args, zxv_number(0));
@@ -164,7 +116,7 @@ static zx_value py_b16decode(zx_value ctx, zx_value args) {
   }
   uint8_t *out = (uint8_t *)malloc(len / 2 + 1);
   for (size_t i = 0; i < len; i += 2) {
-    int hi = hex_nibble(in[i]), lo = hex_nibble(in[i + 1]);
+    int hi = zx_hex_digit(in[i]), lo = zx_hex_digit(in[i + 1]);
     if (hi < 0 || lo < 0) {
       free(in);
       free(out);
