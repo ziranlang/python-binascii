@@ -6,7 +6,7 @@
   "dependencies": {
     "ziran/bytes": "51a9f78b14c85bcc74dbcebb65acfabca9692662",
     "ziran/python": "4e97c41054cd1bac60a0ae6c532487d8d32d8455",
-    "ziran/python-compression": "52d7e27b2ac6a731c0a8743a89c6ce3ae6c48552"
+    "ziran/python-compression": "ff1a1af074837e24dfe0693f71c17017c727db85"
   },
   "entries": {
     "binascii": {
