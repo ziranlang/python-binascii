@@ -333,43 +333,27 @@ static Value convert_stream(Value encode, Value args) {
 }
 
 static void zx_module_init(void) {
-  zxv_export("encodebytes", zxv_bind(encode_lines, zx_undefined()),
-             "(input: Uint8Array) => Uint8Array");
-  zxv_export("decodebytes", zxv_bind(py_b64decode, zx_undefined()),
-             "(input: Uint8Array) => Uint8Array");
-  zxv_export("encode", zxv_bind(convert_stream, zx_bool(1)),
-             "(input: any, output: any) => void");
-  zxv_export("decode", zxv_bind(convert_stream, zx_bool(0)),
-             "(input: any, output: any) => void");
-  zxv_export("b32hexencode", zxv_bind(py_b32encode, zx_bool(1)),
-             "(s: Uint8Array) => Uint8Array");
-  zxv_export("b32hexdecode", zxv_bind(py_b32decode, zx_bool(1)),
-             "(s: any) => Uint8Array");
-  zxv_export("a85encode", zxv_bind(encode85, zx(0)), "(s: Uint8Array) => Uint8Array");
-  zxv_export("a85decode", zxv_bind(decode85, zx(0)), "(s: any) => Uint8Array");
-  zxv_export("b85encode", zxv_bind(encode85, zx(1)), "(s: Uint8Array) => Uint8Array");
-  zxv_export("b85decode", zxv_bind(decode85, zx(1)), "(s: any) => Uint8Array");
-  zxv_export("z85encode", zxv_bind(encode85, zx(2)), "(s: Uint8Array) => Uint8Array");
-  zxv_export("z85decode", zxv_bind(decode85, zx(2)), "(s: any) => Uint8Array");
+  zxv_export("encodebytes", zxv_bind(encode_lines, zx_undefined()));
+  zxv_export("decodebytes", zxv_bind(py_b64decode, zx_undefined()));
+  zxv_export("encode", zxv_bind(convert_stream, zx_bool(1)));
+  zxv_export("decode", zxv_bind(convert_stream, zx_bool(0)));
+  zxv_export("b32hexencode", zxv_bind(py_b32encode, zx_bool(1)));
+  zxv_export("b32hexdecode", zxv_bind(py_b32decode, zx_bool(1)));
+  zxv_export("a85encode", zxv_bind(encode85, zx(0)));
+  zxv_export("a85decode", zxv_bind(decode85, zx(0)));
+  zxv_export("b85encode", zxv_bind(encode85, zx(1)));
+  zxv_export("b85decode", zxv_bind(decode85, zx(1)));
+  zxv_export("z85encode", zxv_bind(encode85, zx(2)));
+  zxv_export("z85decode", zxv_bind(decode85, zx(2)));
 
-  zxv_export("b64encode", zxv_bind(py_b64encode, zxv_undefined()),
-             "(s: Uint8Array) => Uint8Array");
-  zxv_export("b64decode", zxv_bind(py_b64decode, zxv_undefined()),
-             "(s: any) => Uint8Array");
-  zxv_export("standard_b64encode", zxv_bind(py_b64encode, zxv_undefined()),
-             "(s: Uint8Array) => Uint8Array");
-  zxv_export("standard_b64decode", zxv_bind(py_b64decode, zxv_undefined()),
-             "(s: any) => Uint8Array");
-  zxv_export("urlsafe_b64encode", zxv_bind(py_urlsafe_b64encode, zxv_undefined()),
-             "(s: Uint8Array) => Uint8Array");
-  zxv_export("urlsafe_b64decode", zxv_bind(py_urlsafe_b64decode, zxv_undefined()),
-             "(s: any) => Uint8Array");
-  zxv_export("b16encode", zxv_bind(py_b16encode, zxv_undefined()),
-             "(s: Uint8Array) => Uint8Array");
-  zxv_export("b16decode", zxv_bind(py_b16decode, zxv_undefined()),
-             "(s: any) => Uint8Array");
-  zxv_export("b32encode", zxv_bind(py_b32encode, zxv_undefined()),
-             "(s: Uint8Array) => Uint8Array");
-  zxv_export("b32decode", zxv_bind(py_b32decode, zxv_undefined()),
-             "(s: any) => Uint8Array");
+  zxv_export("b64encode", zxv_bind(py_b64encode, zxv_undefined()));
+  zxv_export("b64decode", zxv_bind(py_b64decode, zxv_undefined()));
+  zxv_export("standard_b64encode", zxv_bind(py_b64encode, zxv_undefined()));
+  zxv_export("standard_b64decode", zxv_bind(py_b64decode, zxv_undefined()));
+  zxv_export("urlsafe_b64encode", zxv_bind(py_urlsafe_b64encode, zxv_undefined()));
+  zxv_export("urlsafe_b64decode", zxv_bind(py_urlsafe_b64decode, zxv_undefined()));
+  zxv_export("b16encode", zxv_bind(py_b16encode, zxv_undefined()));
+  zxv_export("b16decode", zxv_bind(py_b16decode, zxv_undefined()));
+  zxv_export("b32encode", zxv_bind(py_b32encode, zxv_undefined()));
+  zxv_export("b32decode", zxv_bind(py_b32decode, zxv_undefined()));
 }

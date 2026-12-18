@@ -47,10 +47,9 @@ static Value convert_hex(Value decode, Value args) {
 static void zx_module_init(void) {
   Value encode = zxv_bind(convert_hex, zx_bool(0));
   Value decode = zxv_bind(convert_hex, zx_bool(1));
-  zxv_export("hexlify", encode, "(data: Uint8Array) => Uint8Array");
-  zxv_export("b2a_hex", encode, "(data: Uint8Array) => Uint8Array");
-  zxv_export("unhexlify", decode, "(data: Uint8Array | string) => Uint8Array");
-  zxv_export("a2b_hex", decode, "(data: Uint8Array | string) => Uint8Array");
-  zxv_export("crc32", zxv_import("ziran/python-compression/zlib.c", "crc32"),
-             "(data: Uint8Array, value?: number) => number");
+  zxv_export("hexlify", encode);
+  zxv_export("b2a_hex", encode);
+  zxv_export("unhexlify", decode);
+  zxv_export("a2b_hex", decode);
+  zxv_export("crc32", zxv_import("ziran/python-compression/zlib.c", "crc32"));
 }
