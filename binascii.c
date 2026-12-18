@@ -51,6 +51,6 @@ static void zx_module_init(void) {
   zxv_export("b2a_hex", encode, "(data: Uint8Array) => Uint8Array");
   zxv_export("unhexlify", decode, "(data: Uint8Array | string) => Uint8Array");
   zxv_export("a2b_hex", decode, "(data: Uint8Array | string) => Uint8Array");
-  zxv_export("crc32", zxv_import("../python-compression/zlib.c", "crc32"),
+  zxv_export("crc32", zxv_import("ziran/python-compression/zlib.c", "crc32"),
              "(data: Uint8Array, value?: number) => number");
 }
