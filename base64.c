@@ -1,5 +1,6 @@
 #include "../bytes/ziran_bytes.h"
 #include "../python/py_common.h"
+#include "../python/py_text.h"
 #include <zx.h>
 
 static zx_value b64_encode_impl(zx_value args, int urlsafe) {
