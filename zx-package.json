@@ -4,9 +4,9 @@
   "license": "BSD-3-Clause",
   "description": "Python interfaces for binascii, base64.",
   "dependencies": {
-    "ziran/bytes": "fcd4cac70a5eaf325b79238ff231937976428601",
-    "ziran/python": "62d1dea0f26e031ab27fc3bd25e20f70874815bb",
-    "ziran/python-compression": "12be2126727cbacc90620a8ed018cfdf3b6543c8"
+    "ziran/bytes": "d57b3c45329c94acbeba99572f5a1c102ef33860",
+    "ziran/python": "1707c96540256546075fe348dce69438b6663b3c",
+    "ziran/python-compression": "81215fa8dcacb11521c5922f16809d25670ecec8"
   },
   "entries": {
     "binascii": {
