@@ -5,8 +5,8 @@
   "description": "Python interfaces for binascii, base64.",
   "dependencies": {
     "ziran/bytes": "ee24e096920c5b0f7a63d708ce0bbcba07dd686f",
-    "ziran/python": "c21390178bf136909f7b1f6eb53fc8cbfa816583",
-    "ziran/python-compression": "cd800ecaf25f7401e83a6c73a806169977e26437"
+    "ziran/python": "12c9ace3527748881ed7d611e087a89bfb51c45b",
+    "ziran/python-compression": "c39a7ee8d4e70c46727c8fc4434b294823b532c6"
   },
   "entries": {
     "binascii": {
