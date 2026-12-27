@@ -1,72 +1,16 @@
-#include "../bytes/ziran_bytes.h"
-#include "../python/py_common.h"
+#include "base64_codec.h"
 #include "../python/py_text.h"
-#include <zx.h>
 
-static zx_value b64_encode_impl(zx_value args, int urlsafe) {
-  size_t len = 0;
-  uint8_t *in = py_bytes_data(zxv_get(args, zxv_number(0)), &len);
-  size_t out_len = ((len + 2) / 3) * 4;
-  uint8_t *out = (uint8_t *)malloc(out_len ? out_len : 1);
-  size_t pos = 0;
-  for (size_t i = 0; i < len; i += 3) {
-    unsigned n = len - i >= 3 ? 3 : (unsigned)(len - i);
-    char chars[4] = {'=', '=', '=', '='};
-    zx_base64url_encode_group(in[i], n > 1 ? in[i + 1] : 0, n > 2 ? in[i + 2] : 0, n,
-                              chars);
-    for (int j = 0; j < 4; j++) {
-      char c = chars[j];
-      out[pos++] = urlsafe ? c : c == '-' ? '+' : c == '_' ? '/' : c;
-    }
-  }
-  zx_value res = py_make_bytes(out, pos);
-  free(in);
-  free(out);
-  return res;
+static Value b64_encode_impl(Value args, int urlsafe) {
+  return encode64(zx_get(args, 0), urlsafe, 0);
 }
 
-static zx_value b64_decode_impl(zx_value args, int urlsafe) {
-  zx_value src_val = zxv_get(args, zxv_number(0));
-  size_t len = 0;
-  uint8_t *in = zxv_is_string(src_val) ? (uint8_t *)py_cstr(src_val, &len)
-                                       : py_bytes_data(src_val, &len);
-  uint8_t *out = (uint8_t *)malloc(len + 1);
-  size_t pos = 0;
-  unsigned accumulator = 0, bits = 0, byte = 0;
-  int padded = 0;
-  for (size_t i = 0; i < len; i++) {
-    unsigned char c = in[i];
-    if (c == '=') {
-      if (bits == 2 || (bits == 4 && ++padded == 2)) {
-        bits = 0;
-        break;
-      }
-      continue;
-    }
-    if (!urlsafe && (c == '-' || c == '_')) {
-      continue;
-    }
-    int state = zx_base64url_decode_digit(c == '+'   ? '-'
-                                          : c == '/' ? '_'
-                                                     : c,
-                                          &accumulator, &bits, &byte);
-    if (state < 0) {
-      continue;
-    }
-    padded = 0;
-    if (state) {
-      out[pos++] = (uint8_t)byte;
-    }
-  }
-  if (bits) {
-    free(in);
-    free(out);
-    py_throw("Error", "Incorrect padding");
-  }
-  zx_value res = py_make_bytes(out, pos);
-  free(in);
-  free(out);
-  return res;
+static Value b64_decode_impl(Value args, int urlsafe) {
+  Value kw;
+  size_t n = py_split_args(args, &kw);
+  int validate = !urlsafe && py_truth(py_arg(args, n, 2, kw, "validate", zx_bool(0)));
+  return decode64(zx_get(args, 0), urlsafe, validate,
+                  zxv_import("./binascii.c", "Error"));
 }
 
 static zx_value py_b64encode(zx_value ctx, zx_value args) {
